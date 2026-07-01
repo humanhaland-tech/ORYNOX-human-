@@ -1,0 +1,1252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>ClipForge</title>
+  <!-- Material Symbols & Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+  
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Plus Jakarta Sans', 'sans-serif'],
+            display: ['Space Grotesk', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            cosmic: {
+              950: '#070a13',
+              900: '#0c1122',
+              800: '#151d36',
+              700: '#232f52',
+              600: '#344572',
+              500: '#4c6299',
+              400: '#758ebd',
+              300: '#9cb1db',
+              accent: '#8b5cf6', // Violet accent
+              neon: '#a78bfa',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  
+  <style>
+    /* Premium visual styles & effects */
+    body {
+      background-color: #070a13;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      overflow-x: hidden;
+    }
+    
+    .glow-accent {
+      box-shadow: 0 0 15px rgba(139, 92, 246, 0.4);
+    }
+    
+    .glow-neon {
+      box-shadow: 0 0 25px rgba(167, 139, 250, 0.6);
+    }
+    
+    .text-glow {
+      text-shadow: 0 0 12px rgba(167, 139, 250, 0.5);
+    }
+    
+    /* Elegant scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #070a13;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #232f52;
+      border-radius: 10px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #344572;
+    }
+  </style>
+</head>
+<body class="text-gray-100 min-h-screen flex flex-col antialiased select-none">
+
+  <!-- Main Container -->
+  <div class="flex-1 max-w-md w-full mx-auto px-4 py-6 flex flex-col justify-between">
+    
+    <!-- HEADER -->
+    <header class="flex items-center justify-between mb-6">
+      <div class="flex items-center space-x-2">
+        <span class="material-icons text-cosmic-neon text-3xl animate-pulse text-glow">movie_filter</span>
+        <h1 class="text-2xl font-display font-bold tracking-tight bg-gradient-to-r from-cosmic-neon via-purple-400 to-indigo-400 bg-clip-text text-transparent">ClipForge</h1>
+      </div>
+      <div class="bg-cosmic-800 border border-cosmic-700 rounded-full px-3 py-1 flex items-center space-x-1">
+        <div class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></div>
+        <span class="text-xs font-mono font-bold text-emerald-400 tracking-wider">FREE API</span>
+      </div>
+    </header>
+
+    <!-- KEY EXPOSURE BANNER (if API Key is missing) -->
+    <div id="apiKeyBanner" class="hidden bg-yellow-950/40 border border-yellow-700/50 rounded-2xl p-4 mb-6 text-sm text-yellow-300">
+      <div class="flex items-start space-x-3">
+        <span class="material-icons text-yellow-500">warning</span>
+        <div>
+          <p class="font-semibold mb-1">Gemini API Key Missing</p>
+          <p class="text-xs opacity-90 leading-relaxed mb-2">Please configure your <strong>GEMINI_API_KEY</strong> securely in the AI Studio Secrets panel.</p>
+          <input type="password" id="manualApiKey" placeholder="Or paste API key here temporarily..." class="w-full bg-cosmic-950 border border-yellow-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-yellow-600 transition-all">
+        </div>
+      </div>
+    </div>
+
+    <!-- MAIN INTERACTIVE SPACE -->
+    <main class="flex-1 flex flex-col justify-center">
+
+      <!-- SCREEN 1: INPUT FORM -->
+      <section id="inputScreen" class="space-y-5">
+        
+        <!-- Script / Topic Textarea -->
+        <div class="space-y-2">
+          <label class="text-xs font-bold tracking-wider text-cosmic-300 uppercase block">Topic or Story Script</label>
+          <div class="relative">
+            <textarea id="scriptInput" rows="4" placeholder="Enter a creative topic (e.g., 'A rogue AI discovers tea culture') or paste a full narration script here..." class="w-full bg-cosmic-900 border border-cosmic-800 rounded-2xl p-4 text-sm text-white placeholder-cosmic-400 focus:outline-none focus:ring-2 focus:ring-cosmic-accent focus:border-transparent transition-all duration-300 shadow-inner"></textarea>
+            <button id="suggestTopicBtn" class="absolute bottom-3 right-3 bg-cosmic-800 hover:bg-cosmic-700 text-cosmic-neon px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center space-x-1 border border-cosmic-700 transition-all">
+              <span class="material-icons text-xs">auto_awesome</span>
+              <span>Inspire Me</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Style Picker -->
+        <div class="space-y-2">
+          <label class="text-xs font-bold tracking-wider text-cosmic-300 uppercase block">Visual Art Style</label>
+          <div class="grid grid-cols-2 gap-3" id="stylePicker">
+            
+            <button data-style="Cinematic" class="style-card active bg-cosmic-800 border-2 border-cosmic-accent p-3 rounded-2xl flex flex-col items-center justify-center space-y-1 transition-all duration-300 transform active:scale-95 shadow-lg">
+              <span class="material-icons text-2xl text-cosmic-neon">movie</span>
+              <span class="text-xs font-semibold">Cinematic</span>
+            </button>
+            
+            <button data-style="Anime" class="style-card bg-cosmic-900 border border-cosmic-800 p-3 rounded-2xl flex flex-col items-center justify-center space-y-1 transition-all duration-300 transform active:scale-95">
+              <span class="material-icons text-2xl text-cosmic-400">palette</span>
+              <span class="text-xs font-semibold">Anime / Manga</span>
+            </button>
+            
+            <button data-style="Watercolor" class="style-card bg-cosmic-900 border border-cosmic-800 p-3 rounded-2xl flex flex-col items-center justify-center space-y-1 transition-all duration-300 transform active:scale-95">
+              <span class="material-icons text-2xl text-cosmic-400">brush</span>
+              <span class="text-xs font-semibold">Watercolor</span>
+            </button>
+            
+            <button data-style="Photoreal" class="style-card bg-cosmic-900 border border-cosmic-800 p-3 rounded-2xl flex flex-col items-center justify-center space-y-1 transition-all duration-300 transform active:scale-95">
+              <span class="material-icons text-2xl text-cosmic-400">photo_camera</span>
+              <span class="text-xs font-semibold">Photorealistic</span>
+            </button>
+            
+            <button data-style="Minimalist" class="style-card bg-cosmic-900 border border-cosmic-800 p-3 rounded-2xl flex flex-col items-center justify-center space-y-1 transition-all duration-300 transform active:scale-95 col-span-2">
+              <span class="material-icons text-2xl text-cosmic-400">space_dashboard</span>
+              <span class="text-xs font-semibold">Minimalist Vector</span>
+            </button>
+
+          </div>
+        </div>
+
+        <!-- Scene Count Slider -->
+        <div class="space-y-2 bg-cosmic-900 border border-cosmic-800 rounded-2xl p-4">
+          <div class="flex justify-between items-center mb-1">
+            <label class="text-xs font-bold tracking-wider text-cosmic-300 uppercase">Scene Count</label>
+            <span id="sceneCountLabel" class="text-sm font-mono font-bold text-cosmic-neon">4 Scenes (~16s)</span>
+          </div>
+          <input type="range" id="sceneCount" min="3" max="8" value="4" class="w-full accent-cosmic-accent h-2 bg-cosmic-800 rounded-lg appearance-none cursor-pointer">
+        </div>
+
+        <!-- Aspect Ratio Toggle -->
+        <div class="space-y-2">
+          <label class="text-xs font-bold tracking-wider text-cosmic-300 uppercase block">Aspect Ratio</label>
+          <div class="grid grid-cols-2 gap-3 bg-cosmic-900 border border-cosmic-800 p-1.5 rounded-2xl">
+            <button id="ratioVertical" class="py-2.5 rounded-xl font-semibold text-xs flex items-center justify-center space-x-1.5 transition-all bg-cosmic-800 text-white border border-cosmic-700 shadow-md">
+              <span class="material-icons text-sm">stay_current_portrait</span>
+              <span>9:16 Shorts / Reels</span>
+            </button>
+            <button id="ratioHorizontal" class="py-2.5 rounded-xl font-semibold text-xs flex items-center justify-center space-x-1.5 transition-all text-cosmic-400">
+              <span class="material-icons text-sm">tv</span>
+              <span>16:9 Landscape</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Submit Button -->
+        <button id="generateBtn" class="w-full py-4 rounded-2xl bg-gradient-to-r from-cosmic-accent to-indigo-600 text-white font-bold tracking-wide hover:from-purple-500 hover:to-indigo-500 transition-all duration-300 shadow-lg flex items-center justify-center space-x-2 text-glow transform active:scale-95">
+          <span class="material-icons">auto_fix_high</span>
+          <span>Forge My Video</span>
+        </button>
+
+      </section>
+
+      <!-- SCREEN 2: GENERATION / LOADING PROGRESS -->
+      <section id="loadingScreen" class="hidden space-y-6 py-8 flex flex-col items-center justify-center">
+        
+        <!-- Animated Ring -->
+        <div class="relative w-32 h-32 flex items-center justify-center">
+          <div class="absolute inset-0 border-4 border-cosmic-800 rounded-full"></div>
+          <div class="absolute inset-0 border-4 border-t-cosmic-accent border-r-cosmic-accent rounded-full animate-spin"></div>
+          <span class="material-icons text-5xl text-cosmic-neon animate-pulse text-glow">brush</span>
+        </div>
+
+        <div class="text-center space-y-2 max-w-xs mx-auto">
+          <h2 id="loadingTitle" class="text-xl font-display font-bold text-white tracking-wide">Synthesizing Story...</h2>
+          <p id="loadingSubtitle" class="text-sm text-cosmic-300 leading-relaxed">Analyzing script and designing scene prompts using Gemini.</p>
+        </div>
+
+        <!-- Live Step List -->
+        <div class="w-full bg-cosmic-900 border border-cosmic-800 rounded-2xl p-4 space-y-3 font-mono text-xs">
+          <div class="flex items-center space-x-2 text-cosmic-neon" id="step1">
+            <span class="material-icons text-sm" id="step1Icon">hourglass_empty</span>
+            <span id="step1Text">Scene-by-scene script crafting...</span>
+          </div>
+          <div class="flex items-center space-x-2 text-cosmic-400" id="step2">
+            <span class="material-icons text-sm" id="step2Icon">hourglass_empty</span>
+            <span id="step2Text">Free-tier image generation...</span>
+          </div>
+          <div class="flex items-center space-x-2 text-cosmic-400" id="step3">
+            <span class="material-icons text-sm" id="step3Icon">hourglass_empty</span>
+            <span id="step3Text">Compiling video frames...</span>
+          </div>
+        </div>
+
+        <!-- Progress Percentage bar -->
+        <div class="w-full bg-cosmic-800 rounded-full h-2.5 overflow-hidden">
+          <div id="progressBar" class="bg-gradient-to-r from-cosmic-accent to-indigo-500 h-2.5 w-0 rounded-full transition-all duration-300"></div>
+        </div>
+
+      </section>
+
+      <!-- SCREEN 3: PREVIEW / PLAYBACK -->
+      <section id="previewScreen" class="hidden space-y-5">
+        
+        <div class="text-center">
+          <h2 class="text-lg font-display font-bold text-white tracking-wide flex items-center justify-center space-x-1">
+            <span class="material-icons text-cosmic-neon">celebration</span>
+            <span>Your Video is Forged!</span>
+          </h2>
+        </div>
+
+        <!-- Player Container -->
+        <div class="relative rounded-2xl overflow-hidden bg-black flex items-center justify-center shadow-2xl border border-cosmic-800" id="playerWrapper" style="aspect-ratio: 9/16; max-height: 480px;">
+          <!-- Canvas Renderer -->
+          <canvas id="videoCanvas" class="w-full h-full object-contain"></canvas>
+          
+          <!-- Controls Overlay -->
+          <div class="absolute inset-0 flex flex-col justify-between p-4 bg-gradient-to-b from-black/20 via-transparent to-black/50 opacity-0 hover:opacity-100 focus-within:opacity-100 transition-opacity duration-300">
+            <!-- Header bar inside player -->
+            <div class="flex justify-between items-center">
+              <span class="text-[10px] font-mono tracking-wider bg-black/40 px-2 py-0.5 rounded text-cosmic-neon">CLIPFORGE</span>
+              <button id="muteBtn" class="bg-black/60 hover:bg-black/80 rounded-full p-2 text-white flex items-center justify-center transition-all">
+                <span class="material-icons text-sm" id="muteIcon">volume_up</span>
+              </button>
+            </div>
+            
+            <!-- Centered Play/Pause -->
+            <button id="centerPlayBtn" class="self-center bg-cosmic-accent/80 hover:bg-cosmic-accent rounded-full p-4 text-white flex items-center justify-center glow-neon transition-all transform active:scale-90">
+              <span class="material-icons text-3xl" id="centerPlayIcon">play_arrow</span>
+            </button>
+
+            <!-- Bottom Scrubber & time -->
+            <div class="space-y-1">
+              <div class="flex justify-between text-[10px] font-mono text-gray-300">
+                <span id="currentTime">0:00</span>
+                <span id="durationTime">0:16</span>
+              </div>
+              <div class="bg-white/20 h-1 rounded-full cursor-pointer overflow-hidden relative" id="scrubberTrack">
+                <div id="scrubberProgress" class="bg-cosmic-neon h-full w-0 transition-all duration-100"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Control Action Buttons -->
+        <div class="space-y-3">
+          
+          <!-- Share / Save native -->
+          <button id="shareBtn" class="w-full py-4 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-600 text-white font-bold hover:from-emerald-400 hover:to-teal-500 transition-all flex items-center justify-center space-x-2 shadow-lg transform active:scale-95">
+            <span class="material-icons">share</span>
+            <span>Share & Save Video</span>
+          </button>
+          
+          <div class="grid grid-cols-2 gap-3">
+            <!-- Direct WebM download -->
+            <button id="downloadWebmBtn" class="py-3.5 rounded-2xl bg-cosmic-900 hover:bg-cosmic-800 text-cosmic-300 border border-cosmic-800 font-semibold text-xs flex items-center justify-center space-x-1.5 transition-all transform active:scale-95">
+              <span class="material-icons text-sm">download</span>
+              <span>WebM Video</span>
+            </button>
+            
+            <!-- Restart forging -->
+            <button id="restartBtn" class="py-3.5 rounded-2xl bg-cosmic-900 hover:bg-cosmic-800 text-cosmic-neon border border-cosmic-800 font-semibold text-xs flex items-center justify-center space-x-1.5 transition-all transform active:scale-95">
+              <span class="material-icons text-sm">restart_alt</span>
+              <span>Forge Another</span>
+            </button>
+          </div>
+
+        </div>
+
+      </section>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="mt-6 text-center text-[10px] font-mono text-cosmic-500 tracking-wider">
+      MADE WITH GEMINI FREE-TIER · CLIPFORGE v1.0
+    </footer>
+
+  </div>
+
+  <!-- JAVASCRIPT LOGIC -->
+  <script>
+    // --- STATE VARIABLES ---
+    let currentStyle = 'Cinematic';
+    let currentAspectRatio = '9:16'; // '9:16' or '16:9'
+    let generatedScenes = [];
+    let loadedImages = [];
+    let isMuted = false;
+    let videoBlob = null;
+    let isPlaying = false;
+    
+    // Canvas dimensions based on aspect ratio
+    const RENDER_WIDTH = 540;
+    const RENDER_HEIGHT = 960; // We keep vertical canvas resolution fixed, and toggle dimensions
+
+    // Speech synthesis tracking
+    let speechSynthesisUtterances = [];
+    let currentSpeechUtterance = null;
+
+    // Animation / Rendering variables
+    const sceneDuration = 4000; // ms per scene
+    let totalDuration = 0;
+    let playbackTime = 0; // ms elapsed
+    let lastAnimFrameId = null;
+    let animationStartTime = 0;
+
+    // Web Audio Synthesizer Node
+    let audioCtx = null;
+    let ambientSynthInterval = null;
+
+    // --- DOM ELEMENTS ---
+    const inputScreen = document.getElementById('inputScreen');
+    const loadingScreen = document.getElementById('loadingScreen');
+    const previewScreen = document.getElementById('previewScreen');
+    
+    const scriptInput = document.getElementById('scriptInput');
+    const suggestTopicBtn = document.getElementById('suggestTopicBtn');
+    const generateBtn = document.getElementById('generateBtn');
+    const sceneCountSlider = document.getElementById('sceneCount');
+    const sceneCountLabel = document.getElementById('sceneCountLabel');
+    
+    const ratioVertical = document.getElementById('ratioVertical');
+    const ratioHorizontal = document.getElementById('ratioHorizontal');
+    const stylePicker = document.getElementById('stylePicker');
+    
+    const loadingTitle = document.getElementById('loadingTitle');
+    const loadingSubtitle = document.getElementById('loadingSubtitle');
+    const progressBar = document.getElementById('progressBar');
+    
+    const step1 = document.getElementById('step1');
+    const step1Icon = document.getElementById('step1Icon');
+    const step1Text = document.getElementById('step1Text');
+    const step2 = document.getElementById('step2');
+    const step2Icon = document.getElementById('step2Icon');
+    const step2Text = document.getElementById('step2Text');
+    const step3 = document.getElementById('step3');
+    const step3Icon = document.getElementById('step3Icon');
+    const step3Text = document.getElementById('step3Text');
+
+    const videoCanvas = document.getElementById('videoCanvas');
+    const playerWrapper = document.getElementById('playerWrapper');
+    const muteBtn = document.getElementById('muteBtn');
+    const muteIcon = document.getElementById('muteIcon');
+    const centerPlayBtn = document.getElementById('centerPlayBtn');
+    const centerPlayIcon = document.getElementById('centerPlayIcon');
+    const currentTimeText = document.getElementById('currentTime');
+    const durationTimeText = document.getElementById('durationTime');
+    const scrubberProgress = document.getElementById('scrubberProgress');
+    const scrubberTrack = document.getElementById('scrubberTrack');
+    
+    const shareBtn = document.getElementById('shareBtn');
+    const downloadWebmBtn = document.getElementById('downloadWebmBtn');
+    const restartBtn = document.getElementById('restartBtn');
+    
+    const apiKeyBanner = document.getElementById('apiKeyBanner');
+    const manualApiKeyInput = document.getElementById('manualApiKey');
+
+    // --- INSPIRATION PROMPTS ---
+    const inspirationalTopics = [
+      "The discovery of ancient underwater cities dating back 10,000 years",
+      "A traveler navigating a lush Cyberpunk city inside a single giant greenhouse",
+      "A cozy forest shop run by hedgehogs selling fresh dew tea",
+      "The last standing lighthouse guarding a dimensional rift",
+      "How space sunflowers are farmed on asteroid belts for organic solar power",
+      "A historical mystery: the clockwork cathedral of 18th-century Venice"
+    ];
+
+    // --- GET API KEY ---
+    function getApiKey() {
+      // 1. Check if injected via Android Interface
+      if (window.Android && typeof window.Android.getGeminiApiKey === 'function') {
+        const key = window.Android.getGeminiApiKey();
+        if (key && key !== 'MY_GEMINI_API_KEY' && key.trim() !== '') {
+          return key;
+        }
+      }
+      // 2. Check manually typed backup
+      const manualKey = manualApiKeyInput.value.trim();
+      if (manualKey) return manualKey;
+      
+      return '';
+    }
+
+    // Initialize API Key check
+    function checkApiKey() {
+      const key = getApiKey();
+      if (!key) {
+        apiKeyBanner.classList.remove('hidden');
+      } else {
+        apiKeyBanner.classList.add('hidden');
+      }
+    }
+
+    // --- EVENT LISTENERS ---
+    
+    // Check key on load and on input
+    window.addEventListener('load', () => {
+      checkApiKey();
+    });
+    manualApiKeyInput.addEventListener('input', checkApiKey);
+
+    // Inspire Button
+    suggestTopicBtn.addEventListener('click', () => {
+      const randomTopic = inspirationalTopics[Math.floor(Math.random() * inspirationalTopics.length)];
+      scriptInput.value = randomTopic;
+      // Add animation feedback
+      scriptInput.classList.add('ring-2', 'ring-cosmic-neon');
+      setTimeout(() => scriptInput.classList.remove('ring-2', 'ring-cosmic-neon'), 600);
+    });
+
+    // Style picker handling
+    stylePicker.addEventListener('click', (e) => {
+      const card = e.target.closest('.style-card');
+      if (!card) return;
+      
+      // Remove active from all
+      document.querySelectorAll('.style-card').forEach(c => {
+        c.classList.remove('active', 'bg-cosmic-800', 'border-2', 'border-cosmic-accent');
+        c.classList.add('bg-cosmic-900', 'border', 'border-cosmic-800');
+        const icon = c.querySelector('.material-icons');
+        if (icon) {
+          icon.classList.remove('text-cosmic-neon');
+          icon.classList.add('text-cosmic-400');
+        }
+      });
+      
+      // Set active on clicked
+      card.classList.add('active', 'bg-cosmic-800', 'border-2', 'border-cosmic-accent');
+      card.classList.remove('bg-cosmic-900', 'border', 'border-cosmic-800');
+      const activeIcon = card.querySelector('.material-icons');
+      if (activeIcon) {
+        activeIcon.classList.add('text-cosmic-neon');
+        activeIcon.classList.remove('text-cosmic-400');
+      }
+      
+      currentStyle = card.dataset.style;
+    });
+
+    // Slider label updates
+    sceneCountSlider.addEventListener('input', (e) => {
+      const val = e.target.value;
+      sceneCountLabel.innerText = `${val} Scenes (~${val * 4}s)`;
+    });
+
+    // Aspect ratio toggling
+    ratioVertical.addEventListener('click', () => {
+      currentAspectRatio = '9:16';
+      ratioVertical.className = "py-2.5 rounded-xl font-semibold text-xs flex items-center justify-center space-x-1.5 transition-all bg-cosmic-800 text-white border border-cosmic-700 shadow-md";
+      ratioHorizontal.className = "py-2.5 rounded-xl font-semibold text-xs flex items-center justify-center space-x-1.5 transition-all text-cosmic-400";
+    });
+    
+    ratioHorizontal.addEventListener('click', () => {
+      currentAspectRatio = '16:9';
+      ratioHorizontal.className = "py-2.5 rounded-xl font-semibold text-xs flex items-center justify-center space-x-1.5 transition-all bg-cosmic-800 text-white border border-cosmic-700 shadow-md";
+      ratioVertical.className = "py-2.5 rounded-xl font-semibold text-xs flex items-center justify-center space-x-1.5 transition-all text-cosmic-400";
+    });
+
+    // Generate Button Click
+    generateBtn.addEventListener('click', startForging);
+
+    // Restart forging
+    restartBtn.addEventListener('click', () => {
+      // Clear states
+      stopPlayback();
+      generatedScenes = [];
+      loadedImages = [];
+      videoBlob = null;
+      
+      // Swap screens
+      previewScreen.classList.add('hidden');
+      inputScreen.classList.remove('hidden');
+    });
+
+    // Play/Pause button
+    centerPlayBtn.addEventListener('click', togglePlayback);
+    
+    // Mute/Unmute
+    muteBtn.addEventListener('click', () => {
+      isMuted = !isMuted;
+      if (isMuted) {
+        muteIcon.innerText = 'volume_off';
+        if (window.speechSynthesis) window.speechSynthesis.cancel();
+      } else {
+        muteIcon.innerText = 'volume_up';
+      }
+    });
+
+    // Scrubber navigation
+    scrubberTrack.addEventListener('click', (e) => {
+      const rect = scrubberTrack.getBoundingClientRect();
+      const clickX = e.clientX - rect.left;
+      const progress = clickX / rect.width;
+      playbackTime = progress * totalDuration;
+      updateScrubber();
+      
+      // Handle narration voice sync
+      if (isPlaying) {
+        playNarrationForCurrentTime();
+      }
+    });
+
+    // Native Share / Download webm
+    shareBtn.addEventListener('click', () => {
+      if (!videoBlob) return;
+      const filename = `clipforge_${Date.now()}.${currentAspectRatio === '9:16' ? 'webm' : 'webm'}`;
+      
+      // Convert Blob to Base64 and send to Kotlin
+      const reader = new FileReader();
+      reader.onloadend = function() {
+        const base64data = reader.result;
+        if (window.Android && typeof window.Android.shareVideo === 'function') {
+          window.Android.shareVideo(base64data, filename);
+        } else {
+          // Fallback direct browser download
+          const a = document.createElement('a');
+          a.href = base64data;
+          a.download = filename;
+          a.click();
+        }
+      };
+      reader.readAsDataURL(videoBlob);
+    });
+
+    downloadWebmBtn.addEventListener('click', () => {
+      if (!videoBlob) return;
+      const url = URL.createObjectURL(videoBlob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `clipforge_forged_video.webm`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+
+    // --- GEMINI API INTEGRATIONS ---
+
+    async function startForging() {
+      const key = getApiKey();
+      if (!key) {
+        alert("Please set your Gemini API key inside the secrets panel first!");
+        checkApiKey();
+        return;
+      }
+
+      const promptText = scriptInput.value.trim();
+      if (!promptText) {
+        alert("Please enter a topic or script!");
+        return;
+      }
+
+      // Hide input, show progress
+      inputScreen.classList.add('hidden');
+      loadingScreen.classList.remove('hidden');
+      
+      updateStep(1, 'active', 'Crafting scene-by-scene script...');
+      updateStep(2, 'waiting');
+      updateStep(3, 'waiting');
+      setProgress(10);
+
+      try {
+        // STEP 1: Generate Scenes
+        loadingTitle.innerText = "Scripting Your Story...";
+        loadingSubtitle.innerText = "Splitting your idea into balanced narrative scenes using Gemini text model.";
+        
+        const sceneCount = parseInt(sceneCountSlider.value);
+        generatedScenes = await callGeminiTextToScenes(key, promptText, sceneCount, currentStyle);
+        
+        updateStep(1, 'success', `Successfully crafted ${generatedScenes.length} scenes.`);
+        setProgress(30);
+
+        // STEP 2: Generate Images per Scene
+        updateStep(2, 'active', `Generating images (0 of ${generatedScenes.length})...`);
+        loadingTitle.innerText = "Forging Visuals...";
+        loadingSubtitle.innerText = "Fleshing out the scenery using Gemini's free-tier image generator.";
+
+        loadedImages = [];
+        for (let i = 0; i < generatedScenes.length; i++) {
+          updateStep(2, 'active', `Generating visual for scene ${i + 1} of ${generatedScenes.length}...`);
+          setProgress(30 + Math.floor((i / generatedScenes.length) * 50));
+          
+          const scene = generatedScenes[i];
+          // Call image model with prompt combined with style modifier
+          const stylePrompt = getStyleModifier(currentStyle, scene.imagePrompt);
+          const imageDataUrl = await callGeminiImageGeneration(key, stylePrompt, currentAspectRatio);
+          
+          // Preload image
+          const img = new Image();
+          await new Promise((resolve, reject) => {
+            img.onload = resolve;
+            img.onerror = reject;
+            img.src = imageDataUrl;
+          });
+          
+          loadedImages.push(img);
+        }
+
+        updateStep(2, 'success', `Forged ${loadedImages.length} illustrations in ${currentStyle} style.`);
+        setProgress(80);
+
+        // STEP 3: Client-side video encoding / Canvas compilation
+        updateStep(3, 'active', 'Synthesizing and recording the master video...');
+        loadingTitle.innerText = "Mastering Video...";
+        loadingSubtitle.innerText = "Adding Ken Burns pans, subtitle burning, and procedural cinematic background music.";
+
+        await compileVideoClientSide();
+        
+        updateStep(3, 'success', 'Video compilation completed successfully.');
+        setProgress(100);
+
+        // Switch to preview screen
+        setTimeout(() => {
+          loadingScreen.classList.add('hidden');
+          previewScreen.classList.remove('hidden');
+          setupPlayer();
+        }, 1000);
+
+      } catch (error) {
+        console.error(error);
+        alert(`Error during forging: ${error.message || error}`);
+        
+        // Return to input
+        loadingScreen.classList.add('hidden');
+        inputScreen.classList.remove('hidden');
+      }
+    }
+
+    // Step state helper
+    function updateStep(stepNum, state, text) {
+      const stepEl = document.getElementById(`step${stepNum}`);
+      const iconEl = document.getElementById(`step${stepNum}Icon`);
+      const textEl = document.getElementById(`step${stepNum}Text`);
+
+      if (text) textEl.innerText = text;
+
+      if (state === 'active') {
+        stepEl.className = "flex items-center space-x-2 text-cosmic-neon font-bold";
+        iconEl.innerText = "sync";
+        iconEl.classList.add("animate-spin");
+      } else if (state === 'success') {
+        stepEl.className = "flex items-center space-x-2 text-emerald-400 font-semibold";
+        iconEl.innerText = "check_circle";
+        iconEl.classList.remove("animate-spin");
+      } else if (state === 'waiting') {
+        stepEl.className = "flex items-center space-x-2 text-cosmic-500";
+        iconEl.innerText = "hourglass_empty";
+        iconEl.classList.remove("animate-spin");
+      }
+    }
+
+    function setProgress(pct) {
+      progressBar.style.width = `${pct}%`;
+    }
+
+    // Call Gemini Text to Scenes
+    async function callGeminiTextToScenes(apiKey, topic, sceneCount, style) {
+      const systemInstruction = "You are a professional storyboard writer for cinematic Shorts and Reels. Your goal is to split scripts or topics into visual segments called scenes.";
+      const userPrompt = `Transform this topic/script into exactly ${sceneCount} narrative scenes. 
+
+TOPIC: "${topic}"
+REQUIRED STYLE: "${style}"
+
+For each scene, output:
+1. "caption": An on-screen caption. Keep it engaging, direct, and MAX 12 words.
+2. "imagePrompt": A highly descriptive scene image generation prompt. Describe details, camera position, lighting, and composition suited for the chosen style. Avoid buzzwords like "photorealistic", instead describe visual details.
+
+IMPORTANT: Your response MUST be a single raw JSON array of exactly ${sceneCount} objects with 'caption' and 'imagePrompt' fields. Do not include markdown code block tags or other text wrapper.`;
+
+      const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash:generateContent?key=${apiKey}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: userPrompt }] }],
+          generationConfig: {
+            responseMimeType: "application/json",
+            responseSchema: {
+              type: "ARRAY",
+              items: {
+                type: "OBJECT",
+                properties: {
+                  caption: { type: "STRING" },
+                  imagePrompt: { type: "STRING" }
+                },
+                required: ["caption", "imagePrompt"]
+              }
+            }
+          }
+        })
+      });
+
+      if (!response.ok) {
+        if (response.status === 429) {
+          throw new Error("Free daily limit reached — resets at midnight Pacific");
+        }
+        const errText = await response.text();
+        throw new Error(`Gemini Script API Error (${response.status}): ${errText}`);
+      }
+
+      const result = await response.json();
+      try {
+        const rawText = result.candidates[0].content.parts[0].text;
+        return JSON.parse(rawText.trim());
+      } catch (e) {
+        throw new Error("Failed to parse the crafted script JSON from Gemini: " + e.message);
+      }
+    }
+
+    // Call Gemini Image Generation (using gemini-2.5-flash-image)
+    async function callGeminiImageGeneration(apiKey, stylePrompt, ratio) {
+      // Free tier image generation
+      const requestBody = {
+        contents: [{ parts: [{ text: stylePrompt }] }],
+        generationConfig: {
+          imageConfig: {
+            aspectRatio: ratio,
+            imageSize: "1K"
+          },
+          responseModalities: ["IMAGE"]
+        }
+      };
+
+      const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-image:generateContent?key=${apiKey}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(requestBody)
+      });
+
+      if (!response.ok) {
+        if (response.status === 429) {
+          throw new Error("Free daily limit reached — resets at midnight Pacific");
+        }
+        const errText = await response.text();
+        throw new Error(`Gemini Image API Error (${response.status}): ${errText}`);
+      }
+
+      const result = await response.json();
+      try {
+        const part = result.candidates[0].content.parts[0];
+        if (part.inlineData) {
+          const mimeType = part.inlineData.mimeType;
+          const base64Data = part.inlineData.data;
+          return `data:${mimeType};base64,${base64Data}`;
+        } else {
+          throw new Error("No inline image data in response.");
+        }
+      } catch (e) {
+        throw new Error("Failed to parse generated image data: " + e.message);
+      }
+    }
+
+    // Styles prompt modifiers
+    function getStyleModifier(style, basePrompt) {
+      switch (style) {
+        case 'Cinematic':
+          return `${basePrompt}. Cinematic lighting, anamorphic lens, moody atmosphere, rich shadows, warm accents, volume fog, award-winning cinematography style.`;
+        case 'Anime':
+          return `${basePrompt}. Japanese anime storyboard sketch, Makoto Shinkai style, hand-drawn vector outline, vibrant colors, dreamy clouds, high-contrast, modern anime illustration.`;
+        case 'Watercolor':
+          return `${basePrompt}. Dreamy hand-painted watercolor art style, light pastel washes, soft paint runs, subtle splash textures, elegant ink pen sketches, artistic paper canvas background.`;
+        case 'Photoreal':
+          return `${basePrompt}. High-fidelity photography style, professional portrait, natural lighting, 85mm portrait lens, detailed textures, sharp focus, beautiful depth of field.`;
+        case 'Minimalist':
+          return `${basePrompt}. High-contrast minimalist flat vector art style, clean simple geometric shapes, elegant color palette, spacious flat negative space, modern corporate illustration.`;
+        default:
+          return basePrompt;
+      }
+    }
+
+
+    // --- PROCEDURAL AUDIO GENERATOR (WEB AUDIO API) ---
+
+    function createAudioEngine() {
+      // Initialize AudioContext safely
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+      
+      const dest = audioCtx.createMediaStreamDestination();
+      return { audioCtx, dest };
+    }
+
+    // Plays sweet ambient cinematic chords procedurally
+    function playAmbientScore(destinationNode) {
+      if (!audioCtx) return;
+      
+      // Stop any existing intervals
+      if (ambientSynthInterval) clearInterval(ambientSynthInterval);
+
+      // Simple Chord Progressions (Root frequencies)
+      const progressions = [
+        [130.81, 196.00, 261.63, 329.63], // C major triad/7th (C3, G3, C4, E4)
+        [110.00, 165.00, 220.00, 277.18], // A minor/major (A2, E3, A3, C#4)
+        [87.31, 130.81, 174.61, 220.00],  // F major (F2, C3, F3, A3)
+        [98.00, 146.83, 196.00, 246.94]   // G major (G2, D3, G3, B3)
+      ];
+
+      let progIndex = 0;
+
+      function playNextChord() {
+        if (!isPlaying || isMuted) return;
+        
+        const now = audioCtx.currentTime;
+        const freqs = progressions[progIndex];
+        
+        // Advance progression
+        progIndex = (progIndex + 1) % progressions.length;
+
+        freqs.forEach((freq, idx) => {
+          // Soft ambient sine/triangle synthesizer
+          const osc = audioCtx.createOscillator();
+          const gainNode = audioCtx.createGain();
+          const filter = audioCtx.createBiquadFilter();
+
+          osc.type = idx % 2 === 0 ? 'sine' : 'triangle';
+          osc.frequency.setValueAtTime(freq, now);
+
+          // Low pass filter to keep it cozy/lofi
+          filter.type = 'lowpass';
+          filter.frequency.setValueAtTime(800 + (idx * 100), now);
+
+          // Gain Envelope: slow attack, long release
+          gainNode.gain.setValueAtTime(0, now);
+          gainNode.gain.linearRampToValueAtTime(0.04, now + 1.2); // Soft volume
+          gainNode.gain.exponentialRampToValueAtTime(0.0001, now + 4.0); // Release over 4s
+
+          // Connections
+          osc.connect(filter);
+          filter.connect(gainNode);
+          
+          if (destinationNode) {
+            gainNode.connect(destinationNode);
+          }
+          gainNode.connect(audioCtx.destination); // Play locally too!
+
+          osc.start(now);
+          osc.stop(now + 4.0);
+        });
+      }
+
+      // Play immediately, then loop every 4s (scene transitions)
+      playNextChord();
+      ambientSynthInterval = setInterval(playNextChord, 4000);
+    }
+
+    function stopAmbientScore() {
+      if (ambientSynthInterval) {
+        clearInterval(ambientSynthInterval);
+        ambientSynthInterval = null;
+      }
+    }
+
+
+    // --- CLIENT-SIDE CANVAS VIDEO RECORDING ---
+
+    async function compileVideoClientSide() {
+      // Set up a temporary offline canvas for high quality recording
+      const recCanvas = document.createElement('canvas');
+      const recWidth = currentAspectRatio === '9:16' ? 540 : 960;
+      const recHeight = currentAspectRatio === '9:16' ? 960 : 540;
+      recCanvas.width = recWidth;
+      recCanvas.height = recHeight;
+      const recCtx = recCanvas.getContext('2d');
+
+      // Setup audio capture
+      const { dest } = createAudioEngine();
+      
+      // Start lofi music track
+      playAmbientScore(dest);
+
+      // MediaRecorder captures Canvas stream + procedural audio destination stream
+      const videoStream = recCanvas.captureStream(30);
+      const combinedStream = new MediaStream([
+        ...videoStream.getVideoTracks(),
+        ...dest.stream.getAudioTracks()
+      ]);
+
+      let options = { mimeType: 'video/webm;codecs=vp9,opus' };
+      if (!MediaRecorder.isTypeSupported(options.mimeType)) {
+        options = { mimeType: 'video/webm;codecs=vp8,opus' };
+      }
+      if (!MediaRecorder.isTypeSupported(options.mimeType)) {
+        options = { mimeType: 'video/webm' };
+      }
+
+      const recorder = new MediaRecorder(combinedStream, options);
+      const chunks = [];
+      recorder.ondataavailable = e => {
+        if (e.data && e.data.size > 0) chunks.push(e.data);
+      };
+
+      const finalPromise = new Promise((resolve) => {
+        recorder.onstop = () => {
+          videoBlob = new Blob(chunks, { type: 'video/webm' });
+          resolve();
+        };
+      });
+
+      // Start recording
+      recorder.start();
+
+      // We render all scenes in real-time onto the recording canvas
+      const totalRecFrames = Math.floor((generatedScenes.length * sceneDuration) / (1000 / 30));
+      let currentRecFrame = 0;
+
+      while (currentRecFrame < totalRecFrames) {
+        const timeMs = currentRecFrame * (1000 / 30);
+        drawCanvasFrame(recCtx, recWidth, recHeight, timeMs);
+        
+        // Wait a small bit so browser can flush/record smoothly
+        await new Promise(r => setTimeout(r, 1000 / 30));
+        currentRecFrame++;
+      }
+
+      // Stop recorder and cleanup
+      recorder.stop();
+      stopAmbientScore();
+      await finalPromise;
+    }
+
+
+    // --- RENDERING CORE FRAME LOGIC ---
+
+    function drawCanvasFrame(ctx, w, h, timeMs) {
+      const activeSceneIdx = Math.floor(timeMs / sceneDuration);
+      const sceneElapsed = timeMs % sceneDuration;
+      
+      // Clear canvas
+      ctx.fillStyle = '#070a13';
+      ctx.fillRect(0, 0, w, h);
+
+      if (loadedImages.length === 0) return;
+
+      const currentImg = loadedImages[activeSceneIdx % loadedImages.length];
+      const nextImg = loadedImages[(activeSceneIdx + 1) % loadedImages.length];
+
+      // 1. Draw Image with elegant Ken Burns Zoom/Pan Effect
+      function drawKenBurnsImage(image, elapsed, alphaVal) {
+        ctx.save();
+        ctx.globalAlpha = alphaVal;
+
+        const progress = elapsed / sceneDuration;
+        let scale = 1.0;
+        let dx = 0;
+        let dy = 0;
+
+        // Custom camera motion choreography per scene
+        const motionType = activeSceneIdx % 5;
+        if (motionType === 0) {
+          // Slow zoom in from center
+          scale = 1.0 + progress * 0.15;
+        } else if (motionType === 1) {
+          // Slow zoom out
+          scale = 1.15 - progress * 0.15;
+        } else if (motionType === 2) {
+          // Slow pan from left to right
+          scale = 1.15;
+          dx = (progress - 0.5) * (w * 0.08);
+        } else if (motionType === 3) {
+          // Slow pan from right to left
+          scale = 1.15;
+          dx = (0.5 - progress) * (w * 0.08);
+        } else {
+          // Slow pan from bottom to top
+          scale = 1.15;
+          dy = (0.5 - progress) * (h * 0.08);
+        }
+
+        // Draw image keeping correct aspect fill (Cover style)
+        const imgRatio = image.width / image.height;
+        const canvasRatio = w / h;
+        let drawW, drawH;
+
+        if (imgRatio > canvasRatio) {
+          drawH = h;
+          drawW = h * imgRatio;
+        } else {
+          drawW = w;
+          drawH = w / imgRatio;
+        }
+
+        // Apply scale & pan translations centered
+        ctx.translate(w / 2 + dx, h / 2 + dy);
+        ctx.scale(scale, scale);
+        ctx.drawImage(image, -drawW / 2, -drawH / 2, drawW, drawH);
+        
+        ctx.restore();
+      }
+
+      // Draw active scene, crossfading into next if near the end
+      const crossfadeThreshold = 500; // ms
+      if (sceneElapsed > sceneDuration - crossfadeThreshold && activeSceneIdx < generatedScenes.length - 1) {
+        const crossfadeProgress = (sceneElapsed - (sceneDuration - crossfadeThreshold)) / crossfadeThreshold;
+        
+        // Draw current outgoing
+        drawKenBurnsImage(currentImg, sceneElapsed, 1 - crossfadeProgress);
+        // Draw incoming next scene
+        const nextSceneElapsed = sceneElapsed - (sceneDuration - crossfadeThreshold);
+        drawKenBurnsImage(nextImg, nextSceneElapsed, crossfadeProgress);
+      } else {
+        // Safe single draw
+        drawKenBurnsImage(currentImg, sceneElapsed, 1.0);
+      }
+
+      // 2. Burn in the Subtitle Caption overlay inside a premium capsule
+      const currentScene = generatedScenes[activeSceneIdx % generatedScenes.length];
+      if (currentScene && currentScene.caption) {
+        const captionText = currentScene.caption;
+        
+        ctx.save();
+        
+        // Font sizing
+        const fontSize = Math.floor(w * 0.042);
+        ctx.font = `600 ${fontSize}px 'Plus Jakarta Sans', system-ui, sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+
+        // Word Wrapping helper
+        function wrapText(context, text, maxWidth) {
+          const words = text.split(' ');
+          const lines = [];
+          let currentLine = words[0];
+
+          for (let i = 1; i < words.length; i++) {
+            const word = words[i];
+            const width = context.measureText(currentLine + " " + word).width;
+            if (width < maxWidth) {
+              currentLine += " " + word;
+            } else {
+              lines.push(currentLine);
+              currentLine = word;
+            }
+          }
+          lines.push(currentLine);
+          return lines;
+        }
+
+        const maxTextW = w * 0.8;
+        const lines = wrapText(ctx, captionText, maxTextW);
+
+        // Position bottom third
+        const blockY = h * 0.78;
+        const lineHeight = fontSize * 1.4;
+        const blockH = lines.length * lineHeight + 24;
+        const blockW = maxTextW + 40;
+
+        // Draw pill background
+        ctx.fillStyle = 'rgba(7, 10, 19, 0.82)'; // Deep cosmic dark theme pill
+        ctx.strokeStyle = 'rgba(139, 92, 246, 0.35)'; // Soft violet accent line
+        ctx.lineWidth = 1.5;
+        
+        // Draw round rectangle path
+        const rx = w / 2 - blockW / 2;
+        const ry = blockY - blockH / 2;
+        const radius = 16;
+        
+        ctx.beginPath();
+        ctx.moveTo(rx + radius, ry);
+        ctx.lineTo(rx + blockW - radius, ry);
+        ctx.quadraticCurveTo(rx + blockW, ry, rx + blockW, ry + radius);
+        ctx.lineTo(rx + blockW, ry + blockH - radius);
+        ctx.quadraticCurveTo(rx + blockW, ry + blockH, rx + blockW - radius, ry + blockH);
+        ctx.lineTo(rx + radius, ry + blockH);
+        ctx.quadraticCurveTo(rx, ry + blockH, rx, ry + blockH - radius);
+        ctx.lineTo(rx, ry + radius);
+        ctx.quadraticCurveTo(rx, ry, rx + radius, ry);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Draw captions text
+        ctx.fillStyle = '#ffffff';
+        ctx.shadowColor = 'rgba(0, 0, 0, 0.5)';
+        ctx.shadowBlur = 4;
+        
+        lines.forEach((line, index) => {
+          const lineY = blockY - ((lines.length - 1) * lineHeight) / 2 + index * lineHeight;
+          ctx.fillText(line, w / 2, lineY);
+        });
+
+        ctx.restore();
+      }
+    }
+
+
+    // --- PREVIEW PLAYER IMPLEMENTATION ---
+
+    function setupPlayer() {
+      // Configure canvas layout
+      const w = currentAspectRatio === '9:16' ? 540 : 960;
+      const h = currentAspectRatio === '9:16' ? 960 : 540;
+      
+      videoCanvas.width = w;
+      videoCanvas.height = h;
+
+      // Adjust wrapper aspect ratio
+      playerWrapper.style.aspectRatio = currentAspectRatio === '9:16' ? '9/16' : '16/9';
+      
+      totalDuration = generatedScenes.length * sceneDuration;
+      playbackTime = 0;
+      
+      // Update displays
+      const totalSecs = Math.floor(totalDuration / 1000);
+      durationTimeText.innerText = `0:${totalSecs < 10 ? '0' : ''}${totalSecs}`;
+      currentTimeText.innerText = `0:00`;
+      
+      isPlaying = false;
+      updatePlayButtonUI();
+      
+      // Draw first frame
+      const previewCtx = videoCanvas.getContext('2d');
+      drawCanvasFrame(previewCtx, w, h, 0);
+    }
+
+    function togglePlayback() {
+      if (isPlaying) {
+        stopPlayback();
+      } else {
+        startPlayback();
+      }
+    }
+
+    function startPlayback() {
+      if (isPlaying) return;
+      
+      isPlaying = true;
+      updatePlayButtonUI();
+      
+      // Setup audio contexts
+      createAudioEngine();
+      playAmbientScore();
+
+      animationStartTime = performance.now() - playbackTime;
+      
+      // Narrate current starting segment
+      playNarrationForCurrentTime();
+
+      lastAnimFrameId = requestAnimationFrame(playbackLoop);
+    }
+
+    function stopPlayback() {
+      if (!isPlaying) return;
+      
+      isPlaying = false;
+      updatePlayButtonUI();
+      stopAmbientScore();
+      
+      if (window.speechSynthesis) {
+        window.speechSynthesis.cancel();
+      }
+
+      if (lastAnimFrameId) {
+        cancelAnimationFrame(lastAnimFrameId);
+        lastAnimFrameId = null;
+      }
+    }
+
+    function updatePlayButtonUI() {
+      if (isPlaying) {
+        centerPlayIcon.innerText = 'pause';
+        centerPlayBtn.classList.add('opacity-40');
+      } else {
+        centerPlayIcon.innerText = 'play_arrow';
+        centerPlayBtn.classList.remove('opacity-40');
+      }
+    }
+
+    function playbackLoop(now) {
+      if (!isPlaying) return;
+
+      playbackTime = now - animationStartTime;
+
+      if (playbackTime >= totalDuration) {
+        playbackTime = 0;
+        stopPlayback();
+        setupPlayer(); // Reset
+        return;
+      }
+
+      // Check scene boundary to trigger next TTS caption voiceover
+      const activeSceneIdx = Math.floor(playbackTime / sceneDuration);
+      const sceneElapsed = playbackTime % sceneDuration;
+      
+      // Trigger voiceover slightly before or exactly at transition frame
+      if (sceneElapsed < 40 && isPlaying && !isMuted) {
+        playNarrationForCurrentTime();
+      }
+
+      // Render onto display canvas
+      const previewCtx = videoCanvas.getContext('2d');
+      const w = videoCanvas.width;
+      const h = videoCanvas.height;
+      drawCanvasFrame(previewCtx, w, h, playbackTime);
+
+      // Scrubber visual tracking
+      updateScrubber();
+
+      lastAnimFrameId = requestAnimationFrame(playbackLoop);
+    }
+
+    function updateScrubber() {
+      const progress = playbackTime / totalDuration;
+      scrubberProgress.style.width = `${progress * 100}%`;
+      
+      const currentSecs = Math.floor(playbackTime / 1000);
+      currentTimeText.innerText = `0:${currentSecs < 10 ? '0' : ''}${currentSecs}`;
+    }
+
+    function playNarrationForCurrentTime() {
+      if (isMuted || !window.speechSynthesis) return;
+
+      const activeSceneIdx = Math.floor(playbackTime / sceneDuration);
+      const scene = generatedScenes[activeSceneIdx];
+
+      if (scene && scene.caption) {
+        window.speechSynthesis.cancel(); // cut current
+        const utterance = new SpeechSynthesisUtterance(scene.caption);
+        utterance.rate = 0.95; // realistic slower pacing
+        window.speechSynthesis.speak(utterance);
+      }
+    }
+
+  </script>
+</body>
+</html>
